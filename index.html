@@ -147,7 +147,7 @@ document.addEventListener("contextmenu", e => {
 
 // Genera el PDF corregido. Funciona en el navegador (window.PDFLib) y en Node (require).
 (function (root) {
-  async function crearPdfCorregido(PDFLib, preguntas, claves, respuestas, iniciales) {
+  async function crearPdfCorregido(PDFLib, preguntas, claves, respuestas, iniciales, intento = 1) {
     const { PDFDocument, StandardFonts, rgb } = PDFLib;
     const doc = await PDFDocument.create();
     const reg = await doc.embedFont(StandardFonts.Helvetica);
@@ -191,6 +191,7 @@ document.addEventListener("contextmenu", e => {
     const nota = aciertos * 0.5;
     const notaTexto = (Number.isInteger(nota) ? String(nota) : nota.toFixed(1).replace(".", ",")) + " / 10";
     parrafo("Iniciales: " + (iniciales || "(sin iniciales)"), bold, 12);
+    parrafo("Intento: " + intento + (intento > 1 ? "  ·  NO ES EL PRIMER INTENTO" : "  ·  primer intento"), bold, 11, intento > 1 ? rojo : gris);
     parrafo("Nota: " + notaTexto + "   (" + aciertos + " de " + preguntas.length + " correctas)", bold, 14, aciertos >= 10 ? verde : (nota >= 5 ? azul : rojo));
     y -= 10;
 
@@ -227,7 +228,13 @@ document.getElementById("generar").addEventListener("click", async () => {
       const m = form.querySelector(`input[name="p${i}"]:checked`);
       return m ? m.value : null;
     });
-    const bytes = await FichaPDF.crearPdfCorregido(PDFLib, PREGUNTAS, CLAVES, respuestas, ini);
+    const clave = "ficha_linfatico_intentos_" + ini;
+    let intento = 1;
+    try {
+      intento = (parseInt(localStorage.getItem(clave) || "0", 10) || 0) + 1;
+      localStorage.setItem(clave, String(intento));
+    } catch (e) { /* sin almacenamiento: se cuenta como primer intento */ }
+    const bytes = await FichaPDF.crearPdfCorregido(PDFLib, PREGUNTAS, CLAVES, respuestas, ini, intento);
     const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
     const a = document.createElement("a");
     a.href = url;
@@ -236,6 +243,7 @@ document.getElementById("generar").addEventListener("click", async () => {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
+    if (intento > 1) msg.textContent = "Atención: es el intento " + intento + ". Queda marcado en el PDF.";
   } catch (e) {
     msg.textContent = "No se pudo generar el PDF. Comprueba la conexión a internet y vuelve a intentarlo.";
   }
