@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha: El sistema linfático</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<style>
+  :root { --ink:#1f2937; --muted:#6b7280; --line:#d1d5db; --accent:#1e40af; }
+  * { box-sizing: border-box; }
+  body, main, .q, .opt, h1, h2, p, .sub { -webkit-user-select: none; user-select: none; }
+  input { -webkit-user-select: text; user-select: text; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:#f9fafb; line-height:1.5; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: .9rem; margin-bottom: 16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+  label.field span { display:block; font-size:.8rem; color:var(--muted); margin-bottom:4px; }
+  input[type=text] { width:100%; max-width:240px; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+  .q { padding: 14px 0; border-bottom: 1px solid #eef0f3; }
+  .q:last-child { border-bottom: none; }
+  .q h2 { font-size: 1rem; margin: 0 0 8px; }
+  .opt { display:flex; align-items:flex-start; gap:8px; padding:6px 8px; border-radius:6px; cursor:pointer; }
+  .opt:hover { background:#f3f4f6; }
+  .opt input { margin-top: 4px; }
+  button { font: inherit; padding:12px 18px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
+  .msg { color: #b91c1c; font-size:.9rem; margin-top:8px; min-height:1.2em; }
+
+  .hero { display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
+  .hero svg { width: 100%; max-width: 300px; height: auto; flex: 0 0 auto; }
+  .hero .texto { flex: 1 1 260px; }
+  .leyenda { display:flex; flex-wrap:wrap; gap:12px; font-size:.85rem; color:var(--muted); margin-top:8px; }
+  .leyenda i { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:4px; vertical-align:middle; }
+  .bloque { display:flex; align-items:center; gap:10px; margin: 18px 0 4px; padding: 10px 12px; background:#eef2ff; border-left:5px solid var(--accent); border-radius:6px; }
+  .bloque h2 { font-size:1rem; margin:0; color:var(--accent); }
+  .bloque svg { width:28px; height:28px; flex:0 0 auto; }
+  .aviso { color: var(--muted); font-size:.9rem; }
+  .instrucciones { border: 2px solid #b91c1c; background: #fef2f2; }
+  .instrucciones strong { color: #b91c1c; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ficha: El sistema linfático</h1>
+  <p class="sub">Imagen corporal y hábitos saludables · UT3: Caracterización de aparatos y sistemas corporales (RA2)</p>
+
+
+  <section class="card instrucciones">
+    <p style="margin-top:0"><strong>Instrucciones.</strong> Visiona el vídeo «El increíble (y olvidado) SISTEMA LINFÁTICO» (canal La Hiperactina): <a href="https://www.youtube.com/watch?v=kKeXdLAy5tU" target="_blank" rel="noopener">https://www.youtube.com/watch?v=kKeXdLAy5tU</a>. Responde a las 20 preguntas marcando una sola opción en cada una. Cada pregunta vale 0,5 puntos. Cuando termines, escribe tus iniciales y pulsa <em>Generar PDF</em>.</p>
+    <label class="field"><span>Iniciales</span><input type="text" id="iniciales" maxlength="6"></label>
+  </section>
+
+  <form id="ficha" class="card" autocomplete="off"></form>
+
+  <section class="card">
+    <button id="generar" type="button">Generar PDF</button>
+    <div class="msg" id="msg"></div>
+    <p class="aviso">El PDF se descarga con la nota ya calculada. Súbelo a la plataforma.</p>
+  </section>
+</main>
+
+<script>
+const PREGUNTAS = [
+  { q: "¿Cuál es la función principal del sistema linfático?",
+    o: ["Bombear sangre oxigenada hacia los músculos", "Devolver el líquido de los tejidos a la sangre y transportar grasas", "Producir hormonas sexuales", "Filtrar la orina antes de que salga del cuerpo"] },
+  { q: "¿Qué es la linfa?",
+    o: ["Un tipo de glóbulo rojo", "Un líquido que circula por los vasos linfáticos", "El aire que llena los pulmones", "Una hormona producida por el hígado"] },
+  { q: "¿Qué órgano NO forma parte del sistema linfático?",
+    o: ["Los ganglios linfáticos", "El timo", "El bazo", "El hígado"] },
+  { q: "¿Qué función tienen los ganglios linfáticos?",
+    o: ["Almacenar grasa de reserva", "Filtrar la linfa y alojar células de defensa como los linfocitos", "Producir insulina", "Transportar oxígeno a los pulmones"] },
+  { q: "¿Qué vasos linfáticos absorben las grasas de la dieta en el intestino?",
+    o: ["Los capilares sanguíneos", "Los vasos quilíferos (lacteales)", "Las venas cavas", "Las arterias coronarias"] },
+  { q: "¿Qué impulsa principalmente el movimiento de la linfa?",
+    o: ["El corazón, igual que con la sangre", "El movimiento de los músculos y la respiración", "Únicamente la gravedad", "Las arterias pulsantes"] },
+  { q: "¿Para qué sirven las válvulas de los vasos linfáticos?",
+    o: ["Para evitar que la linfa retroceda", "Para regular la temperatura corporal", "Para producir linfocitos", "Para filtrar la sangre"] },
+  { q: "¿Qué son los linfocitos?",
+    o: ["Glóbulos blancos que participan en la defensa del organismo", "Glóbulos rojos que transportan oxígeno", "Plaquetas que favorecen la coagulación", "Hormonas que regulan el crecimiento"] },
+  { q: "¿Cuál de estas afirmaciones sobre el sistema linfático es correcta?",
+    o: ["Tiene un corazón propio que bombea la linfa", "La linfa solo se encuentra en el intestino", "No tiene una bomba central como el corazón y depende del movimiento corporal", "Transporta oxígeno desde los pulmones"] },
+  { q: "¿Cuál de estas acciones favorece el movimiento de la linfa?",
+    o: ["Permanecer muchas horas sentado sin moverse", "Hacer ejercicio físico de forma regular", "Beber alcohol en exceso", "Dormir menos de cinco horas al día"] },
+  { q: "¿Dónde se encuentran los ganglios linfáticos?",
+    o: ["Solo en el cerebro", "Repartidos por el cuerpo, por ejemplo en el cuello, las axilas y las ingles", "Solo en los pies", "Solo en el intestino"] },
+  { q: "¿De qué color es habitualmente la linfa?",
+    o: ["Azul", "Verde", "Transparente o lechosa", "Rojo intenso"] },
+  { q: "¿Qué hace el bazo?",
+    o: ["Filtra la sangre y participa en la defensa", "Produce bilis", "Bombea la sangre por el cuerpo", "Regula el nivel de oxígeno"] },
+  { q: "¿Qué es el timo?",
+    o: ["Un órgano linfático relacionado con la defensa", "Un músculo del brazo", "Un hueso de la columna", "Una glándula de la piel"] },
+  { q: "¿Qué tipo de vasos transportan la linfa?",
+    o: ["Arterias", "Venas", "Vasos linfáticos", "Capilares sanguíneos"] },
+  { q: "¿Qué puede pasar si la linfa no circula bien?",
+    o: ["Se acumula líquido en los tejidos y aparece hinchazón", "Aumenta la cantidad de oxígeno en la sangre", "Se forman nuevos huesos", "Se regula mejor la temperatura"] },
+  { q: "¿Qué ocurre con las grasas absorbidas en el intestino?",
+    o: ["Se eliminan con la orina", "Pasan por los vasos linfáticos y después llegan a la sangre", "Se quedan en el estómago", "Se convierten en oxígeno"] },
+  { q: "¿Cómo influye la respiración en la linfa?",
+    o: ["Impulsa la linfa al mover el tórax", "Impide que la linfa circule", "Produce linfa", "No tiene ninguna relación"] },
+  { q: "¿Dónde se absorben principalmente las grasas de la dieta?",
+    o: ["En el estómago", "En el intestino delgado", "En la boca", "En el esófago"] },
+  { q: "¿Qué diferencia hay entre la sangre y la linfa?",
+    o: ["La linfa es roja y la sangre es transparente", "La sangre la bombea el corazón; la linfa depende del movimiento del cuerpo", "La linfa lleva oxígeno y la sangre no", "No hay ninguna diferencia"] }
+];
+
+const CLAVES = {"P1": "b", "P2": "b", "P3": "d", "P4": "b", "P5": "b", "P6": "b", "P7": "a", "P8": "a", "P9": "c", "P10": "b", "P11": "b", "P12": "c", "P13": "a", "P14": "a", "P15": "c", "P16": "a", "P17": "b", "P18": "a", "P19": "b", "P20": "b"};
+
+const BLOQUES = {
+  0: { titulo: "Qué es y para qué sirve", icono: '<svg viewBox="0 0 24 24"><path d="M12 2 C12 2 5 10 5 15 A7 7 0 0 0 19 15 C19 10 12 2 12 2 Z" fill="#60a5fa"/></svg>' },
+  2: { titulo: "Órganos y defensa", icono: '<svg viewBox="0 0 24 24"><path d="M12 2 L20 5 V11 C20 16 16 20 12 22 C8 20 4 16 4 11 V5 Z" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/></svg>' },
+  4: { titulo: "Vasos y transporte de grasas", icono: '<svg viewBox="0 0 24 24"><path d="M2 12 H22" stroke="#16a34a" stroke-width="5" stroke-linecap="round"/><path d="M8 8 V16 M16 8 V16" stroke="#14532d" stroke-width="2"/></svg>' },
+  8: { titulo: "Cómo se mueve la linfa", icono: '<svg viewBox="0 0 24 24"><path d="M3 12 H18 M13 7 L18 12 L13 17" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+  11: { titulo: "Repaso: dónde está y qué hace", icono: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#86efac" stroke="#15803d" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#15803d"/></svg>' }
+};
+const LETRAS = ["a", "b", "c", "d"];
+const form = document.getElementById("ficha");
+const msg = document.getElementById("msg");
+
+PREGUNTAS.forEach((p, i) => {
+  if (BLOQUES[i]) {
+    const cab = document.createElement("div");
+    cab.className = "bloque";
+    cab.innerHTML = `${BLOQUES[i].icono}<h2>${BLOQUES[i].titulo}</h2>`;
+    form.appendChild(cab);
+  }
+  const div = document.createElement("div");
+  div.className = "q";
+  div.innerHTML = `<h2>${i + 1}. ${p.q}</h2>`;
+  p.o.forEach((texto, j) => {
+    const id = `p${i}_${LETRAS[j]}`;
+    const lab = document.createElement("label");
+    lab.className = "opt";
+    lab.htmlFor = id;
+    lab.innerHTML = `<input type="radio" name="p${i}" id="${id}" value="${LETRAS[j]}"> <span>${LETRAS[j]}) ${texto}</span>`;
+    div.appendChild(lab);
+  });
+  form.appendChild(div);
+});
+
+// Bloqueo de copia en la página (los campos de texto siguen funcionando).
+["copy", "cut", "dragstart"].forEach(ev => document.addEventListener(ev, e => {
+  if (!(e.target instanceof HTMLInputElement)) e.preventDefault();
+}));
+document.addEventListener("contextmenu", e => {
+  if (!(e.target instanceof HTMLInputElement)) e.preventDefault();
+});
+
+// Genera el PDF corregido. Funciona en el navegador (window.PDFLib) y en Node (require).
+(function (root) {
+  async function crearPdfCorregido(PDFLib, preguntas, claves, respuestas, iniciales) {
+    const { PDFDocument, StandardFonts, rgb } = PDFLib;
+    const doc = await PDFDocument.create();
+    const reg = await doc.embedFont(StandardFonts.Helvetica);
+    const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+    const A4 = [595.28, 841.89];
+    const M = 50;
+    const ancho = A4[0] - 2 * M;
+    const azul = rgb(0.12, 0.25, 0.69), verde = rgb(0.08, 0.5, 0.24), rojo = rgb(0.72, 0.11, 0.11), gris = rgb(0.4, 0.4, 0.4);
+
+    let pagina = doc.addPage(A4);
+    let y = A4[1] - M;
+
+    function nuevaPagina() { pagina = doc.addPage(A4); y = A4[1] - M; }
+    function asegura(alto) { if (y - alto < M) nuevaPagina(); }
+    function parrafo(texto, fuente, tamano, color, sangria = 0) {
+      const palabras = String(texto).split(/\s+/);
+      let linea = "";
+      const lineas = [];
+      for (const p of palabras) {
+        const prueba = linea ? linea + " " + p : p;
+        if (fuente.widthOfTextAtSize(prueba, tamano) > ancho - sangria) { lineas.push(linea); linea = p; }
+        else linea = prueba;
+      }
+      if (linea) lineas.push(linea);
+      for (const l of lineas) {
+        asegura(tamano + 5);
+        pagina.drawText(l, { x: M + sangria, y: y - tamano, size: tamano, font: fuente, color: color || rgb(0, 0, 0) });
+        y -= tamano + 5;
+      }
+    }
+
+    // Cabecera
+    parrafo("Ficha: El sistema linfático", bold, 18, azul);
+    parrafo("Imagen corporal y hábitos saludables · UT3 (RA2)", reg, 10, gris);
+    parrafo("Vídeo: https://www.youtube.com/watch?v=kKeXdLAy5tU", reg, 9, azul);
+    y -= 8;
+
+    // Datos y nota
+    let aciertos = 0;
+    preguntas.forEach((p, i) => { if (respuestas[i] === claves[`P${i + 1}`]) aciertos++; });
+    const nota = aciertos * 0.5;
+    const notaTexto = (Number.isInteger(nota) ? String(nota) : nota.toFixed(1).replace(".", ",")) + " / 10";
+    parrafo("Iniciales: " + (iniciales || "(sin iniciales)"), bold, 12);
+    parrafo("Nota: " + notaTexto + "   (" + aciertos + " de " + preguntas.length + " correctas)", bold, 14, aciertos >= 10 ? verde : (nota >= 5 ? azul : rojo));
+    y -= 10;
+
+    // Detalle por pregunta
+    preguntas.forEach((p, i) => {
+      const elegida = respuestas[i];
+      const correcta = claves[`P${i + 1}`];
+      const ok = elegida === correcta;
+      asegura(40);
+      parrafo(`${i + 1}. ${p.q}`, bold, 10.5);
+      const txtElegida = elegida ? `${elegida}) ${p.o[LETRA_INDEX(elegida)]}` : "Sin respuesta";
+      parrafo(`Tu respuesta: ${txtElegida}`, reg, 10, ok ? verde : rojo, 12);
+      if (!ok) parrafo(`Correcta: ${correcta}) ${p.o[LETRA_INDEX(correcta)]}`, reg, 10, verde, 12);
+      y -= 6;
+    });
+
+    return await doc.save();
+  }
+
+  function LETRA_INDEX(l) { return ["a", "b", "c", "d"].indexOf(l); }
+
+  const api = { crearPdfCorregido };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.FichaPDF = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+
+document.getElementById("generar").addEventListener("click", async () => {
+  msg.textContent = "";
+  const ini = document.getElementById("iniciales").value.trim().replace(/[^\wÁÉÍÓÚÑáéíóúñ-]/g, "");
+  if (!ini) { msg.textContent = "Escribe tus iniciales antes de generar el PDF."; return; }
+  try {
+    const respuestas = PREGUNTAS.map((_, i) => {
+      const m = form.querySelector(`input[name="p${i}"]:checked`);
+      return m ? m.value : null;
+    });
+    const bytes = await FichaPDF.crearPdfCorregido(PDFLib, PREGUNTAS, CLAVES, respuestas, ini);
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `ficha_sistema_linfatico_${ini}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  } catch (e) {
+    msg.textContent = "No se pudo generar el PDF. Comprueba la conexión a internet y vuelve a intentarlo.";
+  }
+});
+</script>
+</body>
+</html>
